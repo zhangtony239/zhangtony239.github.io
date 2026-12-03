@@ -63,6 +63,7 @@ const switchPaths: Record<Locale, string> =
       href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@1..144,1..1000&display=swap"
       rel="stylesheet"
     />
+    <slot name="head" />
   </head>
   <body>
     <NavPill locale={locale} />

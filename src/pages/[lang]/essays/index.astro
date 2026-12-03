@@ -19,34 +19,217 @@ const groups = await groupByYear(locale);
 ---
 
 <BaseLayout title={`${ui.essays.title} · ${SITE_NAME}`} {locale}>
+  <link
+    slot="head"
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search"
+  />
   <main class="archive">
-    <h1 class="page-title">{ui.essays.title}</h1>
+    <header class="page-header">
+      <h1 class="page-title">{ui.essays.title}</h1>
+      {
+        groups.length > 0 && (
+          <div class="search" data-essay-search>
+            <div class="search-field">
+              <div class="search-field-inner">
+                <input
+                  type="search"
+                  class="search-input"
+                  placeholder={ui.essays.searchPlaceholder}
+                  aria-label={ui.essays.searchLabel}
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  class="search-clear"
+                  aria-label={ui.essays.clearSearch}
+                  hidden
+                >
+                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                    <path
+                      d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="search-toggle"
+              aria-label={ui.essays.searchLabel}
+              aria-expanded="false"
+            >
+              <span class="search-hover" aria-hidden="true" />
+              <span class="material-symbols-outlined search-icon" aria-hidden="true">
+                search
+              </span>
+            </button>
+          </div>
+        )
+      }
+    </header>
 
     {
       groups.length === 0 ? (
         <p class="empty">{ui.archive.empty}</p>
       ) : (
-        groups.map((group) => (
-          <section class="group">
-            <h2 class="year">{group.year}</h2>
-            <ul class="rows">
-              {group.essays.map((essay) => (
-                <li>
-                  <a class="row" href={localizedPath(locale, `/essays/${parseEssayId(essay.id).slug}`)}>
-                    <time class="date" datetime={essay.data.date.toISOString()}>
-                      {formatDate(essay.data.date)}
-                    </time>
-                    <span class="title">{essay.data.title}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        <>
+          {groups.map((group) => (
+            <section class="group" data-essay-group>
+              <h2 class="year">{group.year}</h2>
+              <ul class="rows">
+                {group.essays.map((essay) => (
+                  <li data-essay-item>
+                    <a class="row" href={localizedPath(locale, `/essays/${parseEssayId(essay.id).slug}`)}>
+                      <time class="date" datetime={essay.data.date.toISOString()}>
+                        {formatDate(essay.data.date)}
+                      </time>
+                      <span class="title">{essay.data.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p class="empty search-empty" data-search-empty hidden>
+            {ui.essays.noMatches}
+          </p>
+        </>
       )
     }
   </main>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-essay-search]');
+    if (!(root instanceof HTMLElement)) return;
+
+    var toggle = root.querySelector('.search-toggle');
+    var input = root.querySelector('.search-input');
+    var clearBtn = root.querySelector('.search-clear');
+    var emptyEl = document.querySelector('[data-search-empty]');
+    var groups = Array.prototype.slice.call(document.querySelectorAll('[data-essay-group]'));
+    var items = Array.prototype.slice.call(document.querySelectorAll('[data-essay-item]')).map(
+      function (item) {
+        var titleEl = item.querySelector('.title');
+        var dateEl = item.querySelector('.date');
+        var text = ((titleEl ? titleEl.textContent : '') + ' ' + (dateEl ? dateEl.textContent : ''))
+          .trim()
+          .toLowerCase();
+        return { el: item, text: text };
+      },
+    );
+
+    if (!(toggle instanceof HTMLButtonElement) || !(input instanceof HTMLInputElement)) return;
+
+    function applyFilter() {
+      var raw = input.value;
+      var query = raw.trim().toLowerCase();
+      var terms = query ? query.split(/\s+/).filter(Boolean) : [];
+      var totalVisible = 0;
+
+      if (clearBtn instanceof HTMLButtonElement) {
+        clearBtn.hidden = raw.length === 0;
+      }
+
+      for (var i = 0; i < items.length; i++) {
+        var entry = items[i];
+        var matched = true;
+
+        for (var j = 0; j < terms.length; j++) {
+          if (entry.text.indexOf(terms[j]) === -1) {
+            matched = false;
+            break;
+          }
+        }
+
+        entry.el.hidden = !matched;
+        if (matched) totalVisible++;
+      }
+
+      for (var g = 0; g < groups.length; g++) {
+        var group = groups[g];
+        var groupItems = group.querySelectorAll('[data-essay-item]');
+        var anyVisible = false;
+        for (var k = 0; k < groupItems.length; k++) {
+          if (!groupItems[k].hidden) {
+            anyVisible = true;
+            break;
+          }
+        }
+        group.hidden = !anyVisible;
+      }
+
+      if (emptyEl instanceof HTMLElement) {
+        emptyEl.hidden = totalVisible > 0;
+      }
+    }
+
+    function setOpen(open) {
+      root.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        input.focus({ preventScroll: true });
+      }
+    }
+
+    toggle.addEventListener('click', function () {
+      var isOpen = root.classList.contains('is-open');
+      if (!isOpen) {
+        setOpen(true);
+      } else if (input.value.trim() === '') {
+        setOpen(false);
+      } else {
+        input.focus({ preventScroll: true });
+        input.select();
+      }
+    });
+
+    input.addEventListener('input', applyFilter);
+
+    if (clearBtn instanceof HTMLButtonElement) {
+      clearBtn.addEventListener('click', function () {
+        input.value = '';
+        applyFilter();
+        input.focus({ preventScroll: true });
+      });
+    }
+
+    root.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      if (!root.classList.contains('is-open')) return;
+
+      event.preventDefault();
+      if (input.value !== '') {
+        input.value = '';
+        applyFilter();
+        input.focus({ preventScroll: true });
+      } else {
+        setOpen(false);
+        toggle.focus({ preventScroll: true });
+      }
+    });
+
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!root.classList.contains('is-open')) return;
+      if (target instanceof Node && root.contains(target)) return;
+      if (input.value.trim() !== '') return;
+      setOpen(false);
+    });
+
+    if (input.value.trim() !== '') {
+      setOpen(true);
+      applyFilter();
+    }
+  })();
+</script>
 
 <style>
   .archive {
@@ -56,12 +239,220 @@ const groups = await groupByYear(locale);
     padding: calc(var(--spacing-nav-h) + var(--spacing-2xl)) var(--spacing-pad-x) var(--spacing-3xl);
   }
 
-  .page-title {
+  .page-header {
+    --pill-h: calc(var(--spacing-2xs) * 2 + var(--text-step--1) * 1.4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-s);
+    min-height: var(--pill-h);
     margin: 0 0 var(--spacing-xl);
+  }
+
+  .page-title {
+    margin: 0;
+    flex-shrink: 0;
     font-size: var(--text-step--1);
     font-weight: 500;
     letter-spacing: 0.14em;
     color: var(--color-ink-2);
+  }
+
+  .search {
+    --search-w: min(240px, calc(100vw - var(--spacing-pad-x) * 2 - 120px));
+    position: relative;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .search::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--color-accent-deep) 65%, transparent);
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease;
+  }
+
+  .search.is-open::after {
+    transform: scaleX(1);
+  }
+
+  .search.is-open:has(.search-input:focus)::after {
+    background: var(--color-accent-deep);
+  }
+
+  .search-field {
+    width: 0;
+    margin-right: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition:
+      width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      margin-right 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+
+  .search.is-open .search-field {
+    width: var(--search-w);
+    margin-right: var(--spacing-3xs);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .search-field-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3xs);
+    width: var(--search-w);
+    height: var(--pill-h);
+    padding: 0 2px;
+    transform: translateX(12px);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .search.is-open .search-field-inner {
+    transform: translateX(0);
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-step--1);
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .search-input::placeholder {
+    color: var(--color-ink-3);
+  }
+
+  .search-input:focus-visible {
+    outline: none;
+  }
+
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 999px;
+    color: var(--color-ink-3);
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .search-clear[hidden] {
+    display: none;
+  }
+
+  .search-clear:hover,
+  .search-clear:focus-visible {
+    color: var(--color-ink);
+    background: var(--color-hover-fill);
+  }
+
+  .search-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--pill-h);
+    height: var(--pill-h);
+    padding: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .search-toggle:focus-visible {
+    outline: 2px solid var(--color-accent-deep);
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
+
+  .search-hover {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--color-hover-fill);
+    opacity: 0;
+    transform: scale(0.86);
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .search-toggle:hover .search-hover,
+  .search-toggle:focus-visible .search-hover {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .search-icon {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    font-size: 19px;
+    line-height: 1;
+    font-variation-settings:
+      'FILL' 0,
+      'wght' 300,
+      'GRAD' 0,
+      'opsz' 20;
+    color: var(--color-ink-2);
+    user-select: none;
+    transition: color 0.2s ease;
+  }
+
+  .search-toggle:hover .search-icon,
+  .search-toggle:focus-visible .search-icon,
+  .search.is-open .search-icon {
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search::after,
+    .search-field,
+    .search-field-inner,
+    .search-hover {
+      transition: opacity 0.15s ease;
+    }
+
+    .search-field-inner {
+      transform: none;
+    }
   }
 
   .empty {
@@ -72,8 +463,16 @@ const groups = await groupByYear(locale);
     color: var(--color-ink-3);
   }
 
+  .search-empty[hidden] {
+    display: none;
+  }
+
   .group + .group {
     margin-top: var(--spacing-l);
+  }
+
+  .group[hidden] {
+    display: none;
   }
 
   .year {
@@ -91,6 +490,10 @@ const groups = await groupByYear(locale);
     padding: 0;
     list-style: none;
     border-top: 1px solid var(--color-line);
+  }
+
+  .rows li[hidden] {
+    display: none;
   }
 
   .row {

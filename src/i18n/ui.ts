@@ -17,6 +17,14 @@ export interface UiDict {
   essays: {
     /** 归档页标题，同时用于文档标题前缀。 */
     title: string;
+    /** 搜索按钮与输入框的无障碍名称。 */
+    searchLabel: string;
+    /** 搜索输入框占位符。 */
+    searchPlaceholder: string;
+    /** 清空搜索按钮的无障碍名称。 */
+    clearSearch: string;
+    /** 搜索无匹配结果时的提示。 */
+    noMatches: string;
   };
   archive: {
     /** 归档为空时的提示。 */
@@ -53,6 +61,10 @@ export const UI: Record<Locale, UiDict> = {
     },
     essays: {
       title: 'Essays',
+      searchLabel: 'Search essays',
+      searchPlaceholder: 'Search essays...',
+      clearSearch: 'Clear search',
+      noMatches: 'No matching essays.',
     },
     archive: {
       empty: 'No essays yet.',
@@ -81,6 +93,10 @@ export const UI: Record<Locale, UiDict> = {
     },
     essays: {
       title: '随笔',
+      searchLabel: '搜索随笔',
+      searchPlaceholder: '搜索随笔…',
+      clearSearch: '清空搜索',
+      noMatches: '没有匹配的随笔。',
     },
     archive: {
       empty: '还没有随笔。',
@@ -109,6 +125,10 @@ export const UI: Record<Locale, UiDict> = {
     },
     essays: {
       title: 'エッセイ',
+      searchLabel: 'エッセイを検索',
+      searchPlaceholder: 'エッセイを検索…',
+      clearSearch: '検索をクリア',
+      noMatches: '一致するエッセイがありません。',
     },
     archive: {
       empty: 'まだエッセイがありません。',
