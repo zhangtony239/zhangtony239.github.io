@@ -28,9 +28,9 @@ Examined from first principles, individualism is not “one” concept at all; i
 
 Individualism is therefore, in essence, a “meta-ism.” It does not presume to dictate what specific ends you ought to pursue in life; it only establishes the foundational axiom for the entire social and technical architecture — namely, recognizing the concrete natural person as the indivisible minimum unit of reason, value judgment, and rights. Calling individualism “selfish” confuses the boundary of agency with substantive value commitments; the subtext is never to eliminate selfishness, but to strip individuals of the right to choose their own direction in life so that a uniform, top-down discipline can be imposed by force.
 
-Once we clarify the “meta-ism” layer, we can see at a glance what went wrong with the forms of “individualism” that have been stigmatized in history or genuinely deformed — the rot never came from the “individual” itself, but from the inferior variables stacked onto it:
+Once we clarify the “meta-ism” layer, we can see at a glance what went wrong with the forms of “individualism” that have been stigmatized in history or genuinely deformed — the rot never came from the “individual” itself, but from the inferior variables stacked onto it; set side by side with our own stance, the contrast is unmistakable:
 
-| Practice | Underlying formula | Operating logic and pathology | Stance toward others and order |
+| Practice | Underlying formula | Operating logic and consequence | Stance toward others and order |
 | --- | --- | --- | --- |
 | Extreme individualism | Individual + extreme delusion | Indulges in a lone-wolf fantasy of omnipotence, ignoring the hard constraints of the physical world and human energy | Evades or denies all cooperative structures; unsustainable in reality |
 | Predatory capital / social Darwinism | Individual + short-sighted monopoly | Warps interaction into zero-sum predation, locking in inequality through first-mover advantages or resource barriers | Substantively anti-individualist — recognizes the agency only of a tiny handful of winners and demotes others to expendable inputs |
