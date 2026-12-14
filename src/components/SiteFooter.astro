@@ -281,6 +281,19 @@ const year = new Date().getFullYear();
     transform: translateX(18px);
   }
 
+  @media (max-width: 560px) {
+    .footer {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .footer-right,
+    .links {
+      justify-content: center;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .privacy-switch,
     .privacy-switch::after {
