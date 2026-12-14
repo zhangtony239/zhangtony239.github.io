@@ -64,6 +64,57 @@ const switchPaths: Record<Locale, string> =
       rel="stylesheet"
     />
     <slot name="head" />
+    <script is:inline>
+      (function () {
+        var STORAGE_KEY = 'cf_analytics_consent';
+        var BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
+        var BEACON_TOKEN = '{"token": "5d14756ee8b540949e901766a6949982"}';
+
+        function hasPrivacySignal() {
+          try {
+            if (navigator.globalPrivacyControl === true) return true;
+            var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+            return dnt === '1' || dnt === 'yes';
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function getConsent() {
+          try {
+            var saved = window.localStorage.getItem(STORAGE_KEY);
+            if (saved === 'true') return true;
+            if (saved === 'false') return false;
+          } catch (e) {}
+          return !hasPrivacySignal();
+        }
+
+        function loadBeacon() {
+          if (document.querySelector('script[data-cf-beacon]')) return;
+          var script = document.createElement('script');
+          script.type = 'module';
+          script.src = BEACON_SRC;
+          script.setAttribute('data-cf-beacon', BEACON_TOKEN);
+          document.head.appendChild(script);
+        }
+
+        function setConsent(enabled) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, enabled ? 'true' : 'false');
+          } catch (e) {}
+          if (enabled) loadBeacon();
+        }
+
+        window.__privacyAnalytics = {
+          getConsent: getConsent,
+          setConsent: setConsent,
+        };
+
+        if (getConsent()) {
+          loadBeacon();
+        }
+      })();
+    </script>
   </head>
   <body>
     <NavPill locale={locale} />

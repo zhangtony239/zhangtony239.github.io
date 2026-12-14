@@ -38,6 +38,16 @@ export interface UiDict {
     /** 页脚站外链接列表的无障碍名称。 */
     externalLinks: string;
   };
+  privacy: {
+    /** 隐私设置弹窗标题。 */
+    title: string;
+    /** 关闭弹窗按钮的无障碍名称。 */
+    close: string;
+    /** 匿名访问统计开关标题。 */
+    analyticsTitle: string;
+    /** 匿名访问统计开关副标题。 */
+    analyticsSubtitle: string;
+  };
   language: {
     /** 语言胶囊的无障碍名称。 */
     switchLabel: string;
@@ -75,6 +85,12 @@ export const UI: Record<Locale, UiDict> = {
     footer: {
       externalLinks: 'External links',
     },
+    privacy: {
+      title: 'Privacy',
+      close: 'Close',
+      analyticsTitle: 'Join anonymous visit statistics',
+      analyticsSubtitle: 'Powered by Cloudflare Web Analytics.',
+    },
     language: {
       switchLabel: 'Switch language',
       currentLabel: 'Current language',
@@ -107,6 +123,12 @@ export const UI: Record<Locale, UiDict> = {
     footer: {
       externalLinks: '站外链接',
     },
+    privacy: {
+      title: '隐私设置',
+      close: '关闭',
+      analyticsTitle: '加入匿名访问统计',
+      analyticsSubtitle: '基于Cloudflare Web Analytics。',
+    },
     language: {
       switchLabel: '切换语言',
       currentLabel: '当前语言',
@@ -138,6 +160,12 @@ export const UI: Record<Locale, UiDict> = {
     },
     footer: {
       externalLinks: '外部リンク',
+    },
+    privacy: {
+      title: 'プライバシー',
+      close: '閉じる',
+      analyticsTitle: '匿名アクセス統計に参加する',
+      analyticsSubtitle: 'Cloudflare Web Analytics を使用しています。',
     },
     language: {
       switchLabel: '言語を切り替える',
