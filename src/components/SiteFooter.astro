@@ -76,26 +76,79 @@ const year = new Date().getFullYear();
       return;
     }
 
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    var closeTimer = null;
+
     function syncToggle() {
       var api = window.__privacyAnalytics;
       toggle.checked = api && typeof api.getConsent === 'function' ? api.getConsent() : true;
     }
 
+    function finishClose() {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      dialog.removeAttribute('data-closing');
+      if (dialog.open) dialog.close();
+    }
+
+    function closeDialog() {
+      if (!dialog.open || dialog.hasAttribute('data-closing')) return;
+      if (reduceMotion && reduceMotion.matches) {
+        finishClose();
+        return;
+      }
+
+      dialog.setAttribute('data-closing', 'true');
+      dialog.addEventListener('animationend', function onEnd(event) {
+        if (event.target !== dialog) return;
+        dialog.removeEventListener('animationend', onEnd);
+        finishClose();
+      });
+      closeTimer = setTimeout(finishClose, 220);
+    }
+
     openBtn.addEventListener('click', function () {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      dialog.removeAttribute('data-closing');
       syncToggle();
       if (!dialog.open) dialog.showModal();
     });
 
-    if (closeBtn instanceof HTMLButtonElement) {
-      closeBtn.addEventListener('click', function () {
-        dialog.close();
-      });
+    var pointerDownOutside = false;
+
+    function isOutsideDialog(event) {
+      var rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
     }
 
+    if (closeBtn instanceof HTMLButtonElement) {
+      closeBtn.addEventListener('click', closeDialog);
+    }
+
+    dialog.addEventListener('pointerdown', function (event) {
+      pointerDownOutside = event.target === dialog && isOutsideDialog(event);
+    });
+
     dialog.addEventListener('click', function (event) {
-      if (event.target === dialog) {
-        dialog.close();
+      if (pointerDownOutside && event.target === dialog && isOutsideDialog(event)) {
+        closeDialog();
       }
+      pointerDownOutside = false;
+    });
+
+    dialog.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      closeDialog();
     });
 
     toggle.addEventListener('change', function () {
@@ -294,7 +347,70 @@ const year = new Date().getFullYear();
     }
   }
 
+  @keyframes privacy-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes privacy-dialog-out {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+    }
+  }
+
+  @keyframes privacy-backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes privacy-backdrop-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  .privacy-dialog[open] {
+    animation: privacy-dialog-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .privacy-dialog[open]::backdrop {
+    animation: privacy-backdrop-in 0.22s ease-out both;
+  }
+
+  .privacy-dialog[data-closing] {
+    animation: privacy-dialog-out 0.18s ease-in both;
+  }
+
+  .privacy-dialog[data-closing]::backdrop {
+    animation: privacy-backdrop-out 0.18s ease-in both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .privacy-dialog[open],
+    .privacy-dialog[open]::backdrop,
+    .privacy-dialog[data-closing],
+    .privacy-dialog[data-closing]::backdrop {
+      animation: none;
+    }
+
     .privacy-switch,
     .privacy-switch::after {
       transition: none;
